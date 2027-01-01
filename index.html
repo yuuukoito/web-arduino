@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulator Ketinggian Air Arduino Uno</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>Simulator Pendeteksi Ketinggian Air Budidaya Ikan</h1>
+  <p>Arduino Uno. Berdasarkan Suprianto, Hariyanti &amp; Abrar (2023). Simulasi virtual, tidak terhubung ke perangkat fisik.</p>
+</header>
+<main>
+  <section class="dash" aria-live="polite">
+    <div>Ketinggian air<b id="dLevel"></b></div>
+    <div>Status sistem<b id="dStatus"></b></div>
+    <div>LED aktif<b id="dLed"></b></div>
+    <div>Buzzer<b id="dBuzz"></b></div>
+  </section>
+
+  <div class="work">
+  <section id="stage">
+    <div class="bar"><span class="seg"><button id="b2d" class="on">MODE 2D</button><button id="b3d">MODE 3D</button></span>
+      <span id="tools3d" hidden><button id="bCam">Reset Camera</button><button id="bRot">Auto Rotate</button></span><button id="bFull">Layar Penuh</button></div>
+    <div id="view2d" class="view"></div>
+    <div id="view3d" class="view" hidden></div>
+    <p id="info">Klik komponen untuk melihat fungsinya. Pemetaan pin virtual (bukan dari jurnal): sensor A0, hijau D8, kuning D9, merah D10, buzzer D11.</p>
+  </section>
+  <aside class="side">
+  <section>
+    <h2>Kontrol simulasi</h2>
+    <div class="grid2"><button id="bStart">START SIMULATION</button><button id="bStop">STOP SIMULATION</button>
+    <button id="bReset">RESET SIMULATION</button><button id="bMute">MUTE</button></div>
+    <h3>Uji cepat</h3>
+    <div class="quick"><button data-test="0">TEST SAFE — 250 mm</button><button data-test="1">TEST WARNING — 280 mm</button><button data-test="2">TEST DANGER — 350 mm</button></div>
+  </section>
+  <section>
+    <h2>Kolam dan sensor</h2>
+    <div class="tank"><div id="water"></div><div class="probe">SENSOR</div>
+      <i style="bottom:52%">260 mm</i><i style="bottom:60%">300 mm</i></div>
+    <label for="slider">Atur ketinggian: <b id="sVal"></b></label>
+    <input id="slider" type="range" min="0" max="500" value="0">
+  </section>
+  </aside>
+  </div>
+  <div class="duo">
+  <section>
+    <h2>Serial Monitor <span id="run"></span></h2>
+    <div class="bar"><button id="bClear">Clear Monitor</button><label><input type="checkbox" id="auto" checked> Auto Scroll</label></div>
+    <pre id="serial"></pre>
+  </section>
+  <section>
+    <h2>Pengujian</h2>
+    
+    <div class="scroll"><table><thead><tr><th>No</th><th>Ketinggian</th><th>LED</th><th>Buzzer</th><th>Status</th><th>Hasil</th></tr></thead><tbody id="tests"></tbody></table></div>
+  </section>
+  </div>
+
+  
+
+  <section>
+    <h2>Belajar</h2>
+    <div class="learn">
+      <article><h3>Cara memakai simulator</h3><ul><li>Geser slider atau tekan tombol uji cepat untuk mengubah ketinggian air.</li><li>STOP membekukan pembacaan. START menjalankannya lagi. RESET mengembalikan air ke 0 mm.</li><li>Mode 3D: seret untuk memutar, roda mouse untuk zoom, klik kanan lalu seret untuk menggeser. Di layar sentuh: satu jari memutar, dua jari zoom dan geser.</li><li>Klik atau ketuk komponen untuk melihat fungsinya.</li></ul></article>
+      <article><h3>Arduino Uno</h3><p>Papan mikrokontroler berbasis chip ATmega328P. Pin analog membaca sinyal sensor, pin digital menyalakan LED dan buzzer.</p><p>Program Arduino punya dua bagian: <b>setup()</b> dijalankan sekali untuk menyiapkan pin, lalu <b>loop()</b> diulang terus untuk membaca sensor dan mengatur output.</p></article>
+      <article><h3>Water Level Sensor</h3><p>Memiliki jalur logam sejajar. Air menghubungkan jalur tersebut, sehingga makin dalam terendam, makin besar tegangan keluarannya. Arduino membacanya sebagai angka 0–1023.</p><p>Pada alat nyata angka itu perlu dikalibrasi. Modul kecil yang umum hanya sepanjang beberapa sentimeter, jadi rentang 0–500 mm di sini adalah penyederhanaan.</p></article>
+      <article><h3>LED indikator</h3><p>LED memberi tanda visual: hijau aman, kuning waspada, merah bahaya. Hanya satu yang menyala pada satu waktu.</p><p>Kaki panjang adalah positif (anoda). Pada rangkaian nyata setiap LED perlu resistor 220–330 Ω agar arusnya tidak berlebihan.</p></article>
+      <article><h3>Buzzer</h3><p>Memberi peringatan suara hanya saat bahaya, sehingga kondisi darurat diketahui walau LED tidak sedang dilihat. Tombol MUTE hanya mematikan suara; status buzzer tetap ON.</p></article>
+      <article><h3>Breadboard dan kabel jumper</h3><p>Breadboard dipakai merangkai tanpa solder. Kabel jumper menghubungkan pin Arduino ke komponen. Semua komponen memakai jalur GND (negatif) yang sama.</p></article>
+      <article><h3>Sambungan pin (virtual)</h3><div class="scroll"><table><tr><th>Komponen</th><th>Pin Arduino</th></tr><tr><td>Sensor S</td><td>A0</td></tr><tr><td>Sensor +</td><td>5V</td></tr><tr><td>Sensor −</td><td>GND</td></tr><tr><td>LED hijau</td><td>D8</td></tr><tr><td>LED kuning</td><td>D9</td></tr><tr><td>LED merah</td><td>D10</td></tr><tr><td>Buzzer</td><td>D11</td></tr></table></div><p>Pemetaan ini dibuat untuk simulasi, bukan diambil dari jurnal.</p></article>
+      <article><h3>Aturan ketinggian air</h3><div class="scroll"><table><tr><th>Ketinggian</th><th>Status</th><th>LED</th><th>Buzzer</th></tr><tr><td>0 mm</td><td>Tidak ada air</td><td>-</td><td>OFF</td></tr><tr><td>&gt;0–260 mm</td><td>Aman</td><td>Hijau</td><td>OFF</td></tr><tr><td>&gt;260–300 mm</td><td>Waspada</td><td>Kuning</td><td>OFF</td></tr><tr><td>&gt;300 mm</td><td>Bahaya</td><td>Merah</td><td>ON</td></tr></table></div></article>
+      <article><h3>Alur sistem</h3><p class="flow">Water Level Sensor<br>↓<br>Arduino Uno<br>↓<br>Membaca dan memproses data<br>↓<br>Menentukan kondisi air<br>↓<br>Mengaktifkan LED dan buzzer</p></article>
+    </div>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/simulation.js"></script>
+<script src="js/serialMonitor.js"></script>
+<script src="js/visualization2d.js"></script>
+<script src="js/visualization3d.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
